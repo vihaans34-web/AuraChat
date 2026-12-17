@@ -1,0 +1,6 @@
+{
+  "name": "AuraChat",
+  "description": "A Gen Alpha slang chatbot where every great conversation levels up your Rizz tier and unlocks new aura rewards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
