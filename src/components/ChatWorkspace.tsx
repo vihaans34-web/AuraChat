@@ -236,12 +236,6 @@ export function ChatWorkspace({
                         <span className="text-slate-400">{msg.topicTag}</span>
                       </>
                     )}
-                    {msg.engine === 'local' && (
-                      <>
-                        <span aria-hidden="true" className="text-slate-600">·</span>
-                        <span className="text-slate-500">Built-in Engine</span>
-                      </>
-                    )}
                   </div>
                 )}
               </div>

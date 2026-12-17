@@ -1,3 +1,7 @@
+import avatarChillHomie from '../assets/images/avatar_chill_homie_1797384834694.jpg';
+import avatarToughCritic from '../assets/images/avatar_tough_critic_1797384835973.jpg';
+import avatarBrainrotMode from '../assets/images/avatar_brainrot_mode_1797384832831.jpg';
+
 export type PersonaId = 'chill' | 'critic' | 'brainrot';
 export type ChatMode = 'free' | 'roast' | 'scenario';
 
@@ -26,7 +30,6 @@ export interface ChatMessage {
   slangBreakdown?: SlangItem[];
   persona?: PersonaId;
   mode?: ChatMode;
-  engine?: 'gemini' | 'local';
 }
 
 export interface RizzTier {
@@ -159,7 +162,7 @@ export const PERSONAS: Record<PersonaId, PersonaConfig> = {
     id: 'chill',
     name: 'Kai',
     roleLabel: 'Chill Homie',
-    avatarUrl: '/src/assets/images/avatar_chill_homie_1797384834694.jpg',
+    avatarUrl: avatarChillHomie,
     greeting:
       "Yo, welcome in. I remember what we talk about, decode every slang drop, and grade your wit across 4 axes. What's the move today?",
     description: 'Relaxed banter, remembers your stories, and hypes clever jokes.',
@@ -169,7 +172,7 @@ export const PERSONAS: Record<PersonaId, PersonaConfig> = {
     id: 'critic',
     name: 'Vance',
     roleLabel: 'Tough Critic',
-    avatarUrl: '/src/assets/images/avatar_tough_critic_1797384835973.jpg',
+    avatarUrl: avatarToughCritic,
     greeting:
       "Don't bring mid openers or copy-paste lines here. I score Wit, Confidence, Engagement, and Originality—earn your aura or get cooked.",
     description: 'Strict grading on dry replies; massive XP payouts for real wit.',
@@ -183,7 +186,7 @@ export const PERSONAS: Record<PersonaId, PersonaConfig> = {
     id: 'brainrot',
     name: 'Zeke',
     roleLabel: 'Brainrot Mode',
-    avatarUrl: '/src/assets/images/avatar_brainrot_mode_1797384832831.jpg',
+    avatarUrl: avatarBrainrotMode,
     greeting:
       'Chat is this real?? You just spawned in Ohio’s finest lobby. Try Roast Battle, Scenario Sim, or drop a W take to stack infinite aura!',
     description: 'Maximum Gen Alpha slang density, roast duels, and pure internet lore.',

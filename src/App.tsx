@@ -9,11 +9,10 @@ import {
   type ChatMessage,
   type ChatMode,
   type PersonaId,
-  type RizzBreakdownScores,
   type RizzTier,
-  type SlangItem,
   type UnlockedSlangEntry,
 } from './types/rizz.ts';
+import { generateLocalRizzTurn } from './utils/localRizzEngine.ts';
 import { playAuraGainSound, playLevelUpSound } from './utils/sound.ts';
 
 type ActiveTab = 'chat' | 'tiers' | 'vault';
@@ -178,13 +177,16 @@ export default function App() {
   }
 
   async function handleSendMessage(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
     const targetPersona = state.persona;
     const targetMode = state.chatMode;
     const currentTier = getTierForXp(state.auraXp);
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       role: 'user',
-      text,
+      text: trimmed,
       timestamp: formatTime(),
     };
 
@@ -201,70 +203,46 @@ export default function App() {
     }));
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          history: priorThread.slice(-12).map((m) => ({
-            role: m.role,
-            text: m.text,
-          })),
-          persona: targetPersona,
-          chatMode: targetMode,
-          currentLevel: currentTier.level,
-          currentLevelName: currentTier.name,
-          currentXp: state.auraXp,
-        }),
+      await new Promise((resolve) => setTimeout(resolve, 260));
+
+      const payload = generateLocalRizzTurn({
+        message: trimmed,
+        history: priorThread.slice(-12).map((m) => ({
+          role: m.role,
+          text: m.text,
+        })),
+        persona: targetPersona,
+        chatMode: targetMode,
+        currentLevel: currentTier.level,
+        currentLevelName: currentTier.name,
       });
 
-      const payload = (await response.json()) as {
-        reply?: string;
-        rizzDelta?: number;
-        verdict?: string;
-        feedbackTip?: string;
-        scores?: RizzBreakdownScores;
-        topicTag?: string;
-        slangBreakdown?: SlangItem[];
-        engine?: 'gemini' | 'local';
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error || 'Could not reach the chat server.');
-      }
-
-      const rizzDelta =
-        typeof payload.rizzDelta === 'number' ? payload.rizzDelta : 10;
       const botMessage: ChatMessage = {
         id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         role: 'bot',
-        text: payload.reply || 'Lowkey speechless, run that back.',
+        text: payload.reply,
         timestamp: formatTime(),
-        rizzDelta,
-        verdict: payload.verdict || 'Valid Vibes',
-        feedbackTip: payload.feedbackTip || 'Keep the banter flowing.',
+        rizzDelta: payload.rizzDelta,
+        verdict: payload.verdict,
+        feedbackTip: payload.feedbackTip,
         scores: payload.scores,
         topicTag: payload.topicTag,
-        slangBreakdown: Array.isArray(payload.slangBreakdown)
-          ? payload.slangBreakdown
-          : [],
+        slangBreakdown: payload.slangBreakdown,
         persona: targetPersona,
         mode: targetMode,
-        engine: payload.engine === 'local' ? 'local' : 'gemini',
       };
 
       setState((prev) => {
         const prevTier = getTierForXp(prev.auraXp);
-        const nextXp = Math.max(0, prev.auraXp + rizzDelta);
+        const nextXp = Math.max(0, prev.auraXp + payload.rizzDelta);
         const nextTier = getTierForXp(nextXp);
-        const nextStreak = rizzDelta > 0 ? prev.streak + 1 : 0;
+        const nextStreak = payload.rizzDelta > 0 ? prev.streak + 1 : 0;
         const nextBestStreak = Math.max(prev.bestStreak, nextStreak);
 
         if (nextTier.level > prevTier.level) {
           setLevelUpBanner(nextTier);
           playLevelUpSound(prev.muted);
-        } else if (rizzDelta >= 12) {
+        } else if (payload.rizzDelta >= 12) {
           playAuraGainSound(prev.muted);
         }
 
@@ -304,7 +282,7 @@ export default function App() {
       });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Something went wrong sending your message.';
+        err instanceof Error ? err.message : 'Something went wrong generating a reply.';
       setError(message);
     } finally {
       setIsSending(false);
